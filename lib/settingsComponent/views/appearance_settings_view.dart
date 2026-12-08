@@ -23,7 +23,7 @@ class AppearanceSettingsView extends ConsumerWidget {
           widgets: [
             _appearanceSelection(context, ref),
             _useWebView(context, ref),
-            _showStudentCardPicture(context, ref),
+            _showTumCardPicture(context, ref),
             _hideFailedGrades(context, ref),
           ],
         ),
@@ -71,15 +71,15 @@ class AppearanceSettingsView extends ConsumerWidget {
     );
   }
 
-  Widget _showStudentCardPicture(BuildContext context, WidgetRef ref) {
+  Widget _showTumCardPicture(BuildContext context, WidgetRef ref) {
     return ListTile(
       dense: true,
       title: Text(
-        context.tr("showStudentCardPicture"),
+        context.tr("showTumCardPicture"),
         style: Theme.of(context).textTheme.bodyMedium,
       ),
       trailing: Switch(
-        value: ref.watch(showStudentCardPicture),
+        value: ref.watch(showTumCardPicture),
         onChanged: (value) {
           ref
               .read(settingsViewModel)

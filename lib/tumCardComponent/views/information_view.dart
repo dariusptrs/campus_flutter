@@ -1,15 +1,18 @@
 import 'package:campus_flutter/base/extensions/base_64_decode_image_data.dart';
 import 'package:campus_flutter/base/util/card_with_padding.dart';
 import 'package:campus_flutter/base/util/string_parser.dart';
-import 'package:campus_flutter/studentCardComponent/model/student_card.dart';
+import 'package:campus_flutter/tumCardComponent/model/tum_card.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:campus_flutter/studentCardComponent/views/student_card_validity_badge.dart';
+import 'package:campus_flutter/tumCardComponent/views/tum_card_validity_badge.dart';
 
 class InformationView extends StatelessWidget {
-  const InformationView({super.key, required this.studentCard});
+  const InformationView({super.key, required this.tumCard});
 
-  final StudentCard studentCard;
+  final TumCard tumCard;
+
+  /// Study programs and organisation units each show at most this many.
+  static const _maxListedEntries = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -30,24 +33,24 @@ class InformationView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _name(context),
-                    const Padding(padding: EdgeInsets.symmetric(vertical: 5.0)),
-                    _infoEntryRow(
-                      context.tr("birthday"),
-                      DateFormat(
-                        "dd.MM.yyyy",
-                        "de",
-                      ).format(studentCard.birthday),
-                    ),
-                    _infoEntryRow(context.tr("studyId"), studentCard.studyID),
-                    _infoEntryRow(
-                      "Semester",
-                      StringParser.toShortSemesterName(
-                        context,
-                        studentCard.semester,
+                    const Padding(padding: EdgeInsets.symmetric(vertical: 2.5)),
+                    _roleChips(context),
+                    const Padding(padding: EdgeInsets.symmetric(vertical: 2.5)),
+                    if (tumCard.birthday case final birthday?)
+                      _infoEntryRow(
+                        context.tr("birthday"),
+                        DateFormat("dd.MM.yyyy", "de").format(birthday),
                       ),
-                    ),
+                    if (tumCard.studyID case final studyID?)
+                      _infoEntryRow(context.tr("studyId"), studyID),
+                    if (tumCard.semester case final semester?)
+                      _infoEntryRow(
+                        "Semester",
+                        StringParser.toShortSemesterName(context, semester),
+                      ),
                     const Padding(padding: EdgeInsets.symmetric(vertical: 5.0)),
                     ..._currentSubjects(context),
+                    ..._organisations(context),
                   ],
                 ),
               ),
@@ -57,9 +60,12 @@ class InformationView extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(child: _validUntil(context)),
-              const SizedBox(width: 12),
-              StudentCardValidityBadge(studentCard: studentCard),
+              if (tumCard.validUntil case final validUntil?) ...[
+                Expanded(child: _validUntil(context, validUntil)),
+                const SizedBox(width: 12),
+              ] else
+                const Spacer(),
+              TumCardValidityBadge(tumCard: tumCard),
             ],
           ),
         ],
@@ -107,7 +113,7 @@ class InformationView extends StatelessWidget {
       child: ClipRRect(
         borderRadius: const BorderRadius.all(Radius.circular(4.0)),
         child: Image(
-          image: Image.memory(base64DecodeImageData(studentCard.image)).image,
+          image: Image.memory(base64DecodeImageData(tumCard.image)).image,
         ),
       ),
     );
@@ -115,7 +121,7 @@ class InformationView extends StatelessWidget {
 
   Widget _title(BuildContext context) {
     return Text(
-      context.tr("digitalStudentCard"),
+      context.tr("tumCard"),
       style: Theme.of(context).textTheme.titleLarge
           ?.apply(color: Theme.of(context).colorScheme.onSurface),
     );
@@ -123,7 +129,7 @@ class InformationView extends StatelessWidget {
 
   Widget _name(BuildContext context) {
     return Text(
-      studentCard.name,
+      tumCard.name,
       style: Theme.of(context).textTheme.titleLarge
           ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
     );
@@ -144,13 +150,49 @@ class InformationView extends StatelessWidget {
     );
   }
 
+  Widget _roleChips(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      children:
+          [
+            if (tumCard.isStudent) context.tr("tumCardStudent"),
+            if (tumCard.isEmployee) context.tr("tumCardEmployee"),
+          ].map((label) {
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: colors.secondaryContainer,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: colors.onSecondaryContainer,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            );
+          }).toList(),
+    );
+  }
+
   List<Widget> _currentSubjects(BuildContext context) {
     return [
-      for (var studyProgram in studentCard.studies.sublist(
-        0,
-        studentCard.studies.length >= 2 ? 2 : studentCard.studies.length,
-      ))
+      for (final studyProgram in tumCard.studies.take(_maxListedEntries))
         Text(_subjectBuilder(studyProgram)),
+    ];
+  }
+
+  List<Widget> _organisations(BuildContext context) {
+    return [
+      for (final name
+          in tumCard.organisations
+              .map((organisation) => organisation.name)
+              .nonNulls
+              .take(_maxListedEntries))
+        Text(name),
     ];
   }
 
@@ -158,9 +200,9 @@ class InformationView extends StatelessWidget {
     return "${studyProgram.name}${studyProgram.degreeShort != null ? " (${studyProgram.degreeShort})" : ""}";
   }
 
-  Widget _validUntil(BuildContext context) {
+  Widget _validUntil(BuildContext context, DateTime validUntil) {
     return Text(
-      "${context.tr("validUntil")}: ${DateFormat("dd.MM.yyyy", "de").format(studentCard.validUntil)}",
+      "${context.tr("validUntil")}: ${DateFormat("dd.MM.yyyy", "de").format(validUntil)}",
       style: Theme.of(context).textTheme.bodyLarge
           ?.copyWith(fontWeight: FontWeight.bold),
     );

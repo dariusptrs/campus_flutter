@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:campus_flutter/base/networking/cache/cache_entry.dart';
-import 'package:campus_flutter/base/networking/cache/student_card_cache_cipher.dart';
+import 'package:campus_flutter/base/networking/cache/tum_card_cache_cipher.dart';
 import 'package:campus_flutter/base/services/connection_service.dart';
 import 'package:campus_flutter/base/util/fast_hash.dart';
 import 'package:campus_flutter/main.dart';
@@ -12,16 +12,16 @@ class Cache {
   final CacheDatabase cacheDatabase;
   Future<void> _pendingWrites = Future.value();
   int _generation = 0;
-  final StudentCardCacheCipher _cardCipher;
+  final TumCardCacheCipher _cardCipher;
 
   final Duration onlineTtl = const Duration(minutes: 10);
-  final Duration onlineStudentCardTtl = const Duration(hours: 3);
+  final Duration onlineTumCardTtl = const Duration(hours: 3);
   final Duration maxAge = const Duration(days: 30);
 
-  Cache({required this.cacheDatabase, StudentCardCacheCipher? cardCipher})
-    : _cardCipher = cardCipher ?? StudentCardCacheCipher();
+  Cache({required this.cacheDatabase, TumCardCacheCipher? cardCipher})
+    : _cardCipher = cardCipher ?? TumCardCacheCipher();
 
-  static bool _isStudentCard(String key) =>
+  static bool _isTumCard(String key) =>
       key.contains('/wbservicesbasic.tumCard');
 
   void add(String body, String key) {
@@ -32,7 +32,7 @@ class Cache {
     unawaited(
       _write(() async {
         if (generation != _generation) return;
-        final storedBody = _isStudentCard(key)
+        final storedBody = _isTumCard(key)
             ? await _cardCipher.encrypt(body, key)
             : body;
         if (generation != _generation) return;
@@ -61,7 +61,7 @@ class Cache {
           .getSingleOrNull();
       if (entry == null) return null;
       if (entry.validUntil.isAfter(DateTime.now())) {
-        if (!_isStudentCard(key)) return entry;
+        if (!_isTumCard(key)) return entry;
         try {
           return entry.copyWith(
             body: await _cardCipher.decrypt(entry.body, key),
@@ -84,7 +84,7 @@ class Cache {
     if (!getIt<ConnectionService>().hasInternet()) {
       return true;
     }
-    final ttl = key.contains("tumCard") ? onlineStudentCardTtl : onlineTtl;
+    final ttl = key.contains("tumCard") ? onlineTumCardTtl : onlineTtl;
     return entry.saved.isAfter(DateTime.now().subtract(ttl));
   }
 

@@ -9,7 +9,7 @@ import 'package:campus_flutter/personComponent/model/personDetails/person_detail
 import 'package:campus_flutter/personComponent/model/profile/profile.dart';
 import 'package:campus_flutter/personComponent/viewModel/person_details_viewmodel.dart';
 import 'package:campus_flutter/settingsComponent/views/settings_view.dart';
-import 'package:campus_flutter/studentCardComponent/viewModel/student_card_viewmodel.dart';
+import 'package:campus_flutter/tumCardComponent/viewModel/tum_card_viewmodel.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,7 +40,7 @@ class _ContactCardViewState extends ConsumerState<ContactCardView> {
       builder: (context, snapshot) {
         if (snapshot.hasData || snapshot.hasError) {
           return InkWell(
-            onTap: () => NavigationService.openStudentCardSheet(context),
+            onTap: () => NavigationService.openTumCardSheet(context),
             child: contactInfo(snapshot.data, widget.profile),
           );
         } else {
@@ -68,7 +68,7 @@ class _ContactCardViewState extends ConsumerState<ContactCardView> {
               children: [
                 if (DeviceService.getType(context) == Device.phone)
                   Text(
-                    "StudentCard".toUpperCase(),
+                    context.tr("tumCard").toUpperCase(),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Colors.grey,
                       fontWeight: FontWeight.w700,
@@ -89,9 +89,9 @@ class _ContactCardViewState extends ConsumerState<ContactCardView> {
   }
 
   Widget profilePicture(PersonDetails? data) {
-    if (ref.read(showStudentCardPicture)) {
+    if (ref.read(showTumCardPicture)) {
       return StreamBuilder(
-        stream: ref.watch(studentCardViewModel).studentCard,
+        stream: ref.watch(tumCardViewModel).tumCard,
         builder: (context, snapshot) {
           if (snapshot.hasData || snapshot.hasError) {
             return image(snapshot.data?.firstOrNull?.image);

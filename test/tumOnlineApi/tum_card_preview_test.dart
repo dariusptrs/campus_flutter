@@ -1,4 +1,4 @@
-import 'package:campus_flutter/dev/student_card_preview.dart' as preview;
+import 'package:campus_flutter/dev/tum_card_preview.dart' as preview;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';

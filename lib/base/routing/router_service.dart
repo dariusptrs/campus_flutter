@@ -2,7 +2,7 @@ import 'package:campus_flutter/base/providers/default_campus_provider.dart';
 import 'package:campus_flutter/base/routing/routes.dart';
 import 'package:campus_flutter/onboardingComponent/viewModels/onboarding_viewmodel.dart';
 import 'package:campus_flutter/settingsComponent/viewModels/settings_viewmodel.dart';
-import 'package:campus_flutter/studentCardComponent/viewModel/student_card_viewmodel.dart';
+import 'package:campus_flutter/tumCardComponent/viewModel/tum_card_viewmodel.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,7 +20,7 @@ class RouterService {
     if (!_isInitialized) {
       if (await ref.read(onboardingViewModel).checkLogin() == true) {
         await ref.read(settingsViewModel).loadPreferences();
-        await ref.read(studentCardViewModel).fetch(false);
+        await ref.read(tumCardViewModel).fetch(false);
         _isInitialized = true;
         FlutterNativeSplash.remove();
         // Existing users who never picked a default campus are asked once.

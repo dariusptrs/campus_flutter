@@ -8,6 +8,8 @@ enum UserPreference {
   theme(int),
   calendarColors(String),
   browser(bool),
+  // Persisted under its name; kept from the StudentCard era so the
+  // "show TUM Card picture" setting survives the rename.
   studentCardPicture(bool),
   failedGrades(bool),
   weekends(bool),

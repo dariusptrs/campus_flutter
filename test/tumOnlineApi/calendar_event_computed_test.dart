@@ -22,8 +22,7 @@ void main() {
   group('CalendarEvent.lvNr', () {
     test('returns the lecture number from a well-formed URL', () {
       final event = makeEvent(
-        url:
-            'https://campus.tum.de/tumonline/wbLv.wbShowLVDetail?pStpSpNr=123&LvNr=950123456',
+        url: 'https://campus.tum.de/tumonline/wbLv.wbShowLVDetail?pStpSpNr=123&LvNr=950123456',
       );
       expect(event.lvNr, '950123456');
     });
@@ -50,15 +49,13 @@ void main() {
         expect(makeEvent(url: url).hasLectureDetailsLink, isTrue);
       }
       expect(
-        makeEvent(
-          url: 'https://campus.tum.de/other?LvNr=123',
-        ).hasLectureDetailsLink,
+        makeEvent(url: 'https://campus.tum.de/other?LvNr=123')
+            .hasLectureDetailsLink,
         isFalse,
       );
       expect(
-        makeEvent(
-          url: 'https://campus.tum.de/tumonline/wbLv.wbShowLVDetail',
-        ).hasLectureDetailsLink,
+        makeEvent(url: 'https://campus.tum.de/tumonline/wbLv.wbShowLVDetail')
+            .hasLectureDetailsLink,
         isFalse,
       );
     });

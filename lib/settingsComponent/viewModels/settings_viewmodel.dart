@@ -29,7 +29,7 @@ class SettingsViewModel {
             case UserPreference.browser:
               ref.read(useWebView.notifier).state = value as bool;
             case UserPreference.studentCardPicture:
-              ref.read(showStudentCardPicture.notifier).state = value as bool;
+              ref.read(showTumCardPicture.notifier).state = value as bool;
             case UserPreference.failedGrades:
               ref.read(hideFailedGrades.notifier).state = value as bool;
             case UserPreference.weekends:
@@ -56,7 +56,7 @@ class SettingsViewModel {
       case UserPreference.browser:
         ref.read(useWebView.notifier).state = value as bool;
       case UserPreference.studentCardPicture:
-        ref.read(showStudentCardPicture.notifier).state = value as bool;
+        ref.read(showTumCardPicture.notifier).state = value as bool;
       case UserPreference.failedGrades:
         ref.read(hideFailedGrades.notifier).state = value as bool;
       case UserPreference.weekends:

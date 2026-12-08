@@ -35,7 +35,7 @@ import 'package:campus_flutter/placesComponent/model/cafeterias/cafeteria.dart';
 import 'package:campus_flutter/placesComponent/viewModels/cafeterias_viewmodel.dart';
 import 'package:campus_flutter/searchComponent/viewModels/searchableViewModels/navigatum_search_viewmodel.dart';
 import 'package:campus_flutter/searchComponent/viewModels/searchableViewModels/person_search_viewmodel.dart';
-import 'package:campus_flutter/studentCardComponent/viewModel/student_card_viewmodel.dart';
+import 'package:campus_flutter/tumCardComponent/viewModel/tum_card_viewmodel.dart';
 import 'package:campus_flutter/studiesComponent/viewModel/grade_viewmodel.dart';
 import 'package:campus_flutter/studiesComponent/viewModel/lecture_details_viewmodel.dart';
 import 'package:campus_flutter/studiesComponent/viewModel/lecture_viewmodel.dart';
@@ -154,17 +154,14 @@ void main() {
       addTearDown(model.lastFetched.close);
     },
   );
-  test(
-    'student card preserves the request failure and clears loading',
-    () async {
-      final model = StudentCardViewModel();
-      await model.fetch(true);
-      preserved(model.studentCard);
-      expect(model.isLoading.value, isFalse);
-      addTearDown(model.isLoading.close);
-      addTearDown(model.lastFetched.close);
-    },
-  );
+  test('TUM Card preserves the request failure and clears loading', () async {
+    final model = TumCardViewModel();
+    await model.fetch(true);
+    preserved(model.tumCard);
+    expect(model.isLoading.value, isFalse);
+    addTearDown(model.isLoading.close);
+    addTearDown(model.lastFetched.close);
+  });
   test('lecture details and lecture lists preserve original errors', () async {
     final detail = LectureDetailsViewModel();
     await detail.fetch(true);

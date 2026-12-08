@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:campus_flutter/base/networking/cache/cache.dart';
 import 'package:campus_flutter/base/networking/cache/cache_entry.dart';
-import 'package:campus_flutter/base/networking/cache/student_card_cache_cipher.dart';
+import 'package:campus_flutter/base/networking/cache/tum_card_cache_cipher.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _DelayedCipher extends StudentCardCacheCipher {
+class _DelayedCipher extends TumCardCacheCipher {
   final started = Completer<void>();
   final release = Completer<void>();
 
@@ -69,7 +69,7 @@ void main() {
   test(
     'ciphertext cannot be substituted into another account cache entry',
     () async {
-      final cipher = StudentCardCacheCipher();
+      final cipher = TumCardCacheCipher();
       final encrypted = await cipher.encrypt(body, key);
       await expectLater(
         cipher.decrypt(encrypted, '$key-other-account'),

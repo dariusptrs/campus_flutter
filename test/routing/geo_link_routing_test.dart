@@ -5,7 +5,7 @@ import 'package:campus_flutter/base/routing/router_service.dart';
 import 'package:campus_flutter/base/routing/routes.dart';
 import 'package:campus_flutter/onboardingComponent/viewModels/onboarding_viewmodel.dart';
 import 'package:campus_flutter/settingsComponent/viewModels/settings_viewmodel.dart';
-import 'package:campus_flutter/studentCardComponent/viewModel/student_card_viewmodel.dart';
+import 'package:campus_flutter/tumCardComponent/viewModel/tum_card_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,7 +26,7 @@ void main() {
         overrides: [
           onboardingViewModel.overrideWith((ref) => _Onboarding(login)),
           settingsViewModel.overrideWith((ref) => _Settings(ref)),
-          studentCardViewModel.overrideWith((ref) => _StudentCard()),
+          tumCardViewModel.overrideWith((ref) => _TumCard()),
         ],
         child: Consumer(
           builder: (context, ref, child) {
@@ -130,7 +130,7 @@ class _Settings extends SettingsViewModel {
   Future<void> loadPreferences() async {}
 }
 
-class _StudentCard extends StudentCardViewModel {
+class _TumCard extends TumCardViewModel {
   @override
   Future<void> fetch(bool forcedRefresh) async {}
 }

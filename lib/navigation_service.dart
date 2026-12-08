@@ -8,7 +8,7 @@ import 'package:campus_flutter/homeComponent/view/widget/widget_screen.dart';
 import 'package:campus_flutter/main.dart';
 import 'package:campus_flutter/onboardingComponent/viewModels/onboarding_viewmodel.dart';
 import 'package:campus_flutter/searchComponent/viewModels/search_viewmodel.dart';
-import 'package:campus_flutter/studentCardComponent/views/student_card_view.dart';
+import 'package:campus_flutter/tumCardComponent/views/tum_card_view.dart';
 import 'package:campus_flutter/base/extensions/context.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
@@ -105,7 +105,7 @@ class NavigationService {
         ),
       if (MediaQuery.sizeOf(context).width < 600)
         IconButton(
-          onPressed: () => openStudentCardSheet(context),
+          onPressed: () => openTumCardSheet(context),
           icon: const Icon(Icons.credit_card),
         ),
       IconButton(
@@ -176,7 +176,7 @@ class NavigationService {
         ),
       ];
 
-  static void openStudentCardSheet(BuildContext context) {
+  static void openTumCardSheet(BuildContext context) {
     if (MediaQuery.sizeOf(context).width < 600) {
       showModalBottomSheet(
         isScrollControlled: true,
@@ -188,7 +188,7 @@ class NavigationService {
           return SizedBox(
             height: MediaQuery.of(context).size.height,
             width: MediaQuery.of(context).size.width,
-            child: const StudentCardView(),
+            child: const TumCardView(),
           );
         },
       );

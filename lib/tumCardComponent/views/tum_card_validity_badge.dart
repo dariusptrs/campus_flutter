@@ -1,29 +1,28 @@
 import 'dart:async';
 
-import 'package:campus_flutter/studentCardComponent/model/student_card.dart';
+import 'package:campus_flutter/tumCardComponent/model/tum_card.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lottie/lottie.dart';
 
 /// Date validity is a local display check, not proof of authenticity.
-class StudentCardValidityBadge extends StatefulWidget {
-  const StudentCardValidityBadge({
+class TumCardValidityBadge extends StatefulWidget {
+  const TumCardValidityBadge({
     super.key,
-    required this.studentCard,
+    required this.tumCard,
     this.now = DateTime.now,
   });
 
-  final StudentCard studentCard;
+  final TumCard tumCard;
 
   /// Allows expiry transitions to be checked without changing the device clock.
   final DateTime Function() now;
 
   @override
-  State<StudentCardValidityBadge> createState() =>
-      _StudentCardValidityBadgeState();
+  State<TumCardValidityBadge> createState() => _TumCardValidityBadgeState();
 }
 
-class _StudentCardValidityBadgeState extends State<StudentCardValidityBadge>
+class _TumCardValidityBadgeState extends State<TumCardValidityBadge>
     with WidgetsBindingObserver {
   Timer? _timer;
 
@@ -60,8 +59,8 @@ class _StudentCardValidityBadgeState extends State<StudentCardValidityBadge>
 
   @override
   Widget build(BuildContext context) {
-    final validity = widget.studentCard.validityAt(widget.now());
-    if (validity == StudentCardValidity.current) {
+    final validity = widget.tumCard.validityAt(widget.now());
+    if (validity == TumCardValidity.current) {
       return SizedBox(
         height: 40,
         width: 80,
@@ -90,12 +89,10 @@ class _StudentCardValidityBadgeState extends State<StudentCardValidityBadge>
       );
     }
     final key = switch (validity) {
-      StudentCardValidity.current => throw StateError(
-        'Current card handled above',
-      ),
-      StudentCardValidity.notYetValid => 'studentCardNotYetValid',
-      StudentCardValidity.expired => 'studentCardExpired',
-      StudentCardValidity.invalid => 'studentCardInvalid',
+      TumCardValidity.current => throw StateError('Current card handled above'),
+      TumCardValidity.notYetValid => 'tumCardNotYetValid',
+      TumCardValidity.expired => 'tumCardExpired',
+      TumCardValidity.invalid => 'tumCardInvalid',
     };
     final colors = Theme.of(context).colorScheme;
     return Flexible(

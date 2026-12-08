@@ -4,8 +4,8 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Encrypts the photo and personal details; only the key lives in secure storage.
-class StudentCardCacheCipher {
-  StudentCardCacheCipher({FlutterSecureStorage? storage})
+class TumCardCacheCipher {
+  TumCardCacheCipher({FlutterSecureStorage? storage})
     : _storage =
           storage ??
           const FlutterSecureStorage(
@@ -14,6 +14,7 @@ class StudentCardCacheCipher {
             ),
           );
 
+  // Kept from the StudentCard era: renaming it would orphan every cached card.
   static const _keyName = 'student_card_cache_key_v1';
   static const _prefix = 'card-aes-gcm-v1:';
   final FlutterSecureStorage _storage;
@@ -52,7 +53,7 @@ class StudentCardCacheCipher {
 
   Future<String> decrypt(String ciphertext, String cacheKey) async {
     if (!ciphertext.startsWith(_prefix)) {
-      throw const FormatException('Unencrypted student card cache');
+      throw const FormatException('Unencrypted TUM Card cache');
     }
     final box = SecretBox.fromConcatenation(
       base64Decode(ciphertext.substring(_prefix.length)),

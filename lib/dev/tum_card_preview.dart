@@ -1,9 +1,10 @@
-// Run with: flutter run -t lib/dev/student_card_preview.dart
+// Run with: flutter run -t lib/dev/tum_card_preview.dart
 // Debug-only synthetic preview. Does not read or write the real card cache.
 import 'dart:convert';
 
-import 'package:campus_flutter/studentCardComponent/model/student_card.dart';
-import 'package:campus_flutter/studentCardComponent/views/information_view.dart';
+import 'package:campus_flutter/personComponent/model/personDetails/organisation.dart';
+import 'package:campus_flutter/tumCardComponent/model/tum_card.dart';
+import 'package:campus_flutter/tumCardComponent/views/information_view.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -44,44 +45,53 @@ class _Preview extends StatefulWidget {
   State<_Preview> createState() => _PreviewState();
 }
 
+enum _PreviewRole { student, employee, both }
+
 class _PreviewState extends State<_Preview> {
-  StudentCardValidity _scenario = StudentCardValidity.expired;
+  TumCardValidity _scenario = TumCardValidity.expired;
+  _PreviewRole _role = _PreviewRole.student;
 
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final (start, end) = switch (_scenario) {
-      StudentCardValidity.current => (
+      TumCardValidity.current => (
         now.subtract(const Duration(days: 1)),
         now.add(const Duration(days: 30)),
       ),
-      StudentCardValidity.expired => (
+      TumCardValidity.expired => (
         now.subtract(const Duration(days: 30)),
         now.subtract(const Duration(days: 1)),
       ),
-      StudentCardValidity.notYetValid => (
+      TumCardValidity.notYetValid => (
         now.add(const Duration(days: 1)),
         now.add(const Duration(days: 30)),
       ),
-      StudentCardValidity.invalid => (
+      TumCardValidity.invalid => (
         now.add(const Duration(days: 30)),
         now.subtract(const Duration(days: 1)),
       ),
     };
-    final card = StudentCard(
+    final isStudent = _role != _PreviewRole.employee;
+    final isEmployee = _role != _PreviewRole.student;
+    final card = TumCard(
       id: 'PREVIEW',
       name: 'DEMO — NOT AN ID',
-      birthday: DateTime(2000),
-      studyID: 'DEMO',
+      birthday: isStudent ? DateTime(2000) : null,
+      studyID: isStudent ? 'DEMO' : null,
       chipID: 'DEMO',
-      semester: '26W',
+      semester: isStudent ? '26W' : null,
       validFrom: start,
-      validUntil: end,
-      studies: [],
+      // Employee-only cards have no end date, so only the start matters.
+      validUntil: isStudent ? end : null,
+      organisations: [
+        if (isEmployee)
+          Organisation(name: 'DEMO Chair of Software Engineering'),
+      ],
       image: widget.image,
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('Student card · DEBUG PREVIEW')),
+      appBar: AppBar(title: const Text('TUM Card · DEBUG PREVIEW')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -90,10 +100,21 @@ class _PreviewState extends State<_Preview> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
-          DropdownButton<StudentCardValidity>(
+          DropdownButton<_PreviewRole>(
+            value: _role,
+            isExpanded: true,
+            items: _PreviewRole.values
+                .map(
+                  (value) =>
+                      DropdownMenuItem(value: value, child: Text(value.name)),
+                )
+                .toList(),
+            onChanged: (value) => setState(() => _role = value!),
+          ),
+          DropdownButton<TumCardValidity>(
             value: _scenario,
             isExpanded: true,
-            items: StudentCardValidity.values
+            items: TumCardValidity.values
                 .map(
                   (value) =>
                       DropdownMenuItem(value: value, child: Text(value.name)),
@@ -101,7 +122,7 @@ class _PreviewState extends State<_Preview> {
                 .toList(),
             onChanged: (value) => setState(() => _scenario = value!),
           ),
-          InformationView(studentCard: card),
+          InformationView(tumCard: card),
         ],
       ),
     );

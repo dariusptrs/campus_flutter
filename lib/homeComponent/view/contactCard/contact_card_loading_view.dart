@@ -3,6 +3,7 @@ import 'package:campus_flutter/base/services/device_type_service.dart';
 import 'package:campus_flutter/base/util/placeholder_text.dart';
 import 'package:campus_flutter/base/util/shimmer_view.dart';
 import 'package:campus_flutter/homeComponent/view/contactCard/contact_card_view.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ContactCardLoadingView extends StatelessWidget {
@@ -22,7 +23,7 @@ class ContactCardLoadingView extends StatelessWidget {
               if (DeviceService.getType(context) == Device.phone)
                 ShimmerView(
                   child: PlaceholderText(
-                    text: "StudentCard".toUpperCase(),
+                    text: context.tr("tumCard").toUpperCase(),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Colors.grey,
                       fontWeight: FontWeight.w700,
