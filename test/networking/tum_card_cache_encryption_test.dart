@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_api.dart';
 import 'package:campus_flutter/base/networking/cache/cache.dart';
 import 'package:campus_flutter/base/networking/cache/cache_entry.dart';
 import 'package:campus_flutter/base/networking/cache/tum_card_cache_cipher.dart';
@@ -107,5 +108,21 @@ void main() {
     cache.add(updated, key);
     expect((await cache.get(key))?.body, updated);
     expect((await database.select(database.cacheEntry).get()).length, 1);
+  });
+  test('PersonalCard data is encrypted like the StudentCard', () async {
+    const personalKey =
+        'https://campus.tum.de/tumonline/${TumOnlineApi.personalCardSlug}:account';
+    const otherKey =
+        'https://campus.tum.de/tumonline/wbservicesbasic.kalender:account';
+    cache.add(body, personalKey);
+    cache.add(body, otherKey);
+    expect((await cache.get(personalKey))?.body, body);
+    final stored = {
+      for (final entry in await database.select(database.cacheEntry).get())
+        entry.url: entry.body,
+    };
+    expect(stored[personalKey], startsWith('card-aes-gcm-v1:'));
+    expect(stored[personalKey], isNot(contains('Private Student')));
+    expect(stored[otherKey], body);
   });
 }

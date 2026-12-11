@@ -1,7 +1,9 @@
+import 'package:campus_flutter/tumCardComponent/model/personal_card.dart';
+import 'package:campus_flutter/tumCardComponent/model/student_card.dart';
 import 'package:campus_flutter/tumCardComponent/model/tum_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-TumCard cardWithDates(DateTime start, DateTime end) => TumCard(
+StudentCard cardWithDates(DateTime start, DateTime end) => StudentCard(
   id: 'test',
   name: 'Test Student',
   birthday: DateTime(2000),
@@ -38,9 +40,9 @@ void main() {
     }
   });
 
-  test('card without end date stays current after its start', () {
+  test('PersonalCard without end date stays current after its start', () {
     final start = DateTime(2026, 10, 1);
-    final card = TumCard(
+    final card = PersonalCard(
       id: 'test',
       name: 'Test Employee',
       validFrom: start,
@@ -54,19 +56,20 @@ void main() {
     expect(card.validityAt(DateTime(2100)), TumCardValidity.current);
   });
 
-  test('card without any dates is always current', () {
-    final card = TumCard(id: 'test', name: 'Test Employee', image: '');
+  test('missing dates are open-ended', () {
     for (final year in [1970, 2026, 2100]) {
-      expect(card.validityAt(DateTime(year)), TumCardValidity.current);
+      expect(TumCardValidity.at(DateTime(year)), TumCardValidity.current);
     }
-  });
-
-  test('card with only an end date expires after it', () {
     final end = DateTime(2027, 3, 31);
-    final card = TumCard(id: 'test', name: 'Test', validUntil: end, image: '');
-    expect(card.validityAt(DateTime(1970)), TumCardValidity.current);
     expect(
-      card.validityAt(end.add(const Duration(microseconds: 1))),
+      TumCardValidity.at(DateTime(1970), validUntil: end),
+      TumCardValidity.current,
+    );
+    expect(
+      TumCardValidity.at(
+        end.add(const Duration(microseconds: 1)),
+        validUntil: end,
+      ),
       TumCardValidity.expired,
     );
   });

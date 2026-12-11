@@ -1,4 +1,4 @@
-import 'package:campus_flutter/tumCardComponent/model/tum_card.dart';
+import 'package:campus_flutter/tumCardComponent/model/student_card.dart';
 import 'package:campus_flutter/tumCardComponent/views/tum_card_validity_badge.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,7 +22,7 @@ void main() {
     final expiresAt = cachedAt.add(const Duration(days: 20));
     var now = expiresAt.subtract(const Duration(seconds: 1));
     // The same card stays in memory throughout; there is no refresh or fetch.
-    final card = TumCard(
+    final card = StudentCard(
       id: 'demo',
       name: 'Demo',
       birthday: DateTime(2000),

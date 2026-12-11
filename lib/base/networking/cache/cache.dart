@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer';
 
+import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_api.dart';
 import 'package:campus_flutter/base/networking/cache/cache_entry.dart';
 import 'package:campus_flutter/base/networking/cache/tum_card_cache_cipher.dart';
 import 'package:campus_flutter/base/services/connection_service.dart';
@@ -22,7 +23,7 @@ class Cache {
     : _cardCipher = cardCipher ?? TumCardCacheCipher();
 
   static bool _isTumCard(String key) =>
-      key.contains('/wbservicesbasic.tumCard');
+      TumOnlineApi.cardSlugs.any((slug) => key.contains('/$slug'));
 
   void add(String body, String key) {
     final today = DateTime.now();
@@ -84,7 +85,7 @@ class Cache {
     if (!getIt<ConnectionService>().hasInternet()) {
       return true;
     }
-    final ttl = key.contains("tumCard") ? onlineTumCardTtl : onlineTtl;
+    final ttl = _isTumCard(key) ? onlineTumCardTtl : onlineTtl;
     return entry.saved.isAfter(DateTime.now().subtract(ttl));
   }
 

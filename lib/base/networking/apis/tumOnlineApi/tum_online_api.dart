@@ -45,7 +45,9 @@ class TumOnlineApi extends Api {
       case TumOnlineEndpointAverageGrades _:
         return "wbservicesbasic.absNoten";
       case TumOnlineEndpointTumCard _:
-        return "wbservicesbasic.tumCard";
+        return studentCardSlug;
+      case TumOnlineEndpointPersonalCard _:
+        return personalCardSlug;
       case TumOnlineEndpointEventCreate _:
         return "wbservicesbasic.terminCreate";
       case TumOnlineEndpointEventDelete _:
@@ -84,6 +86,7 @@ class TumOnlineApi extends Api {
       case TumOnlineEndpointLectureDetails _:
       case TumOnlineEndpointIdentify _:
       case TumOnlineEndpointTumCard _:
+      case TumOnlineEndpointPersonalCard _:
       case TumOnlineEndpointAverageGrades _:
       case TumOnlineEndpointEventCreate _:
       case TumOnlineEndpointEventDelete _:
@@ -92,6 +95,15 @@ class TumOnlineApi extends Api {
         return false;
     }
   }
+
+  static const studentCardSlug = "wbservicesbasic.tumCard";
+
+  /// Provisional: TUMonline has not named this function yet. Update it once
+  /// they do, then enable it with `PersonalCardService.enabled`.
+  static const personalCardSlug = "wbservicesbasic.personalCard";
+
+  /// Responses with ID-card data (photo, name, IDs): cached encrypted.
+  static const cardSlugs = [studentCardSlug, personalCardSlug];
 
   static final dateFormat = DateFormat("yyyy-MM-dd HH:mm:ss", "en_US");
 }

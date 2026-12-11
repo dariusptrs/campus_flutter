@@ -253,6 +253,8 @@
   "tumCardNotYetValid": "Not yet valid",
   "tumCardInvalid": "Invalid validity dates",
   "tumCard": "TUM Card",
+  "studentCard": "StudentCard",
+  "personalCard": "PersonalCard",
   "tumCardStudent": "Student",
   "tumCardEmployee": "Employee",
   "validUntil": "Valid until",

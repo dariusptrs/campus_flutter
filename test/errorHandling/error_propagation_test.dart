@@ -157,10 +157,9 @@ void main() {
   test('TUM Card preserves the request failure and clears loading', () async {
     final model = TumCardViewModel();
     await model.fetch(true);
-    preserved(model.tumCard);
+    preserved(model.cards);
     expect(model.isLoading.value, isFalse);
     addTearDown(model.isLoading.close);
-    addTearDown(model.lastFetched.close);
   });
   test('lecture details and lecture lists preserve original errors', () async {
     final detail = LectureDetailsViewModel();

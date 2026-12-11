@@ -91,10 +91,10 @@ class _ContactCardViewState extends ConsumerState<ContactCardView> {
   Widget profilePicture(PersonDetails? data) {
     if (ref.read(showTumCardPicture)) {
       return StreamBuilder(
-        stream: ref.watch(tumCardViewModel).tumCard,
+        stream: ref.watch(tumCardViewModel).cards,
         builder: (context, snapshot) {
           if (snapshot.hasData || snapshot.hasError) {
-            return image(snapshot.data?.firstOrNull?.image);
+            return image(snapshot.data?.image);
           } else {
             return SizedBox(height: contactImageSize, width: contactImageSize);
           }

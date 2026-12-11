@@ -1,49 +1,38 @@
 import 'package:campus_flutter/base/enums/error_handling_view_type.dart';
-import 'package:campus_flutter/base/enums/role.dart';
 import 'package:campus_flutter/base/errorHandling/error_handling_router.dart';
 import 'package:campus_flutter/base/extensions/context.dart';
-import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_api_exception.dart';
-import 'package:campus_flutter/personComponent/viewModel/profile_viewmodel.dart';
 import 'package:campus_flutter/base/util/delayed_loading_indicator.dart';
 import 'package:campus_flutter/base/util/last_updated_text.dart';
-import 'package:campus_flutter/tumCardComponent/viewModel/tum_card_viewmodel.dart';
 import 'package:campus_flutter/base/util/refresh_button.dart';
+import 'package:campus_flutter/tumCardComponent/model/tum_card.dart';
+import 'package:campus_flutter/tumCardComponent/viewModel/tum_card_viewmodel.dart';
 import 'package:campus_flutter/tumCardComponent/views/bar_code_view.dart';
-import 'package:campus_flutter/tumCardComponent/views/information_view.dart';
+import 'package:campus_flutter/tumCardComponent/views/personal_card_information_view.dart';
+import 'package:campus_flutter/tumCardComponent/views/student_card_information_view.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+/// The TUM Card sheet: the StudentCard, the PersonalCard, or both.
 class TumCardView extends ConsumerWidget {
   const TumCardView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return StreamBuilder(
-      stream: ref.watch(tumCardViewModel).tumCard,
+      stream: ref.watch(tumCardViewModel).cards,
       builder: (context, snapshot) {
         if (snapshot.hasData) {
-          if (snapshot.data!.isNotEmpty) {
-            var data = snapshot.data!.first;
-            final lastFetched = ref.read(tumCardViewModel).lastFetched.value;
-            return Column(
-              children: [
-                _header(lastFetched, context, ref),
-                InformationView(tumCard: data),
-                if (data.libraryCode ?? data.libraryID case final payload?)
-                  BarCodeView(payload: payload),
-              ],
-            );
-          } else {
-            return tumCardMessage(context, isEmployee: _isEmployeeOnly(ref));
+          final state = snapshot.data!;
+          if (state.isEmpty) {
+            return tumCardMessage(context, isEmployee: state.isEmployeeOnly);
           }
+          return TumCardsContent(
+            state: state,
+            header: (lastFetched) => _header(lastFetched, context, ref),
+          );
         } else if (snapshot.hasError) {
-          // Until TUMonline serves cards to employees, they get "no
-          // permission". Show the same notice as an empty card instead.
-          if (_isEmployeeOnly(ref) && _isNoPermission(snapshot.error)) {
-            return tumCardMessage(context, isEmployee: true);
-          }
           return ErrorHandlingRouter(
             error: snapshot.error!,
             stackTrace: snapshot.stackTrace,
@@ -56,14 +45,6 @@ class TumCardView extends ConsumerWidget {
       },
     );
   }
-
-  /// `Profile.role` prefers student, so employee means employee-only.
-  bool _isEmployeeOnly(WidgetRef ref) =>
-      ref.read(profileViewModel).profile.valueOrNull?.role == Role.employee;
-
-  bool _isNoPermission(Object? error) =>
-      error is TumOnlineApiException &&
-      error.tumOnlineApiExceptionType is TumOnlineApiExceptionNoPermission;
 
   Widget _header(DateTime? lastFetched, BuildContext context, WidgetRef ref) {
     return Row(
@@ -80,6 +61,85 @@ class TumCardView extends ConsumerWidget {
           onPressed: () => context.pop(),
           icon: const Icon(Icons.close),
         ),
+      ],
+    );
+  }
+}
+
+enum TumCardKind { student, personal }
+
+/// Shows the person's cards; with both, a Student | Employee toggle.
+/// [state] must not be empty.
+class TumCardsContent extends StatefulWidget {
+  const TumCardsContent({super.key, required this.state, this.header});
+
+  final TumCardsState state;
+
+  /// Built with the "last updated" time of the card on screen.
+  final Widget Function(DateTime? lastFetched)? header;
+
+  @override
+  State<TumCardsContent> createState() => _TumCardsContentState();
+}
+
+class _TumCardsContentState extends State<TumCardsContent> {
+  TumCardKind _selected = TumCardKind.student;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = widget.state;
+    final kinds = [
+      if (state.studentCard != null) TumCardKind.student,
+      if (state.personalCard != null) TumCardKind.personal,
+    ];
+    // After a refresh the selected card may be gone; fall back to the other.
+    final selected = kinds.contains(_selected) ? _selected : kinds.first;
+    final (
+      TumCard card,
+      Widget information,
+      DateTime? lastFetched,
+    ) = switch (selected) {
+      TumCardKind.student => (
+        state.studentCard!,
+        StudentCardInformationView(studentCard: state.studentCard!),
+        state.studentSaved,
+      ),
+      TumCardKind.personal => (
+        state.personalCard!,
+        PersonalCardInformationView(personalCard: state.personalCard!),
+        state.personalSaved,
+      ),
+    };
+
+    return Column(
+      children: [
+        ?widget.header?.call(lastFetched),
+        if (kinds.length > 1)
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.padding,
+              vertical: context.halfPadding,
+            ),
+            child: SegmentedButton<TumCardKind>(
+              segments: [
+                ButtonSegment(
+                  value: TumCardKind.student,
+                  label: Text(context.tr("tumCardStudent")),
+                ),
+                ButtonSegment(
+                  value: TumCardKind.personal,
+                  label: Text(context.tr("tumCardEmployee")),
+                ),
+              ],
+              selected: {selected},
+              showSelectedIcon: false,
+              onSelectionChanged: (selection) =>
+                  setState(() => _selected = selection.first),
+            ),
+          ),
+        information,
+        if (card.barcodePayload case final payload?)
+          BarCodeView(payload: payload),
       ],
     );
   }
